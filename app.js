@@ -47,10 +47,16 @@ const App = {
 
   showView(viewId) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => {
+      n.classList.remove('active');
+      n.removeAttribute('aria-current');
+    });
     const el = document.getElementById('view-' + viewId);
     if (el) el.classList.add('active');
-    document.querySelectorAll(`[data-view="${viewId}"]`).forEach(n => n.classList.add('active'));
+    document.querySelectorAll(`[data-view="${viewId}"]`).forEach(n => {
+      n.classList.add('active');
+      n.setAttribute('aria-current', 'page');
+    });
 
     if (viewId === 'dashboard') App.refreshDashboard();
     if (viewId === 'log') App.refreshLogView();
@@ -64,6 +70,7 @@ const App = {
   toggleMobileMenu() {
     mobileMenuOpen = !mobileMenuOpen;
     document.getElementById('mobile-nav').classList.toggle('open', mobileMenuOpen);
+    document.getElementById('hamburger').setAttribute('aria-expanded', mobileMenuOpen);
   },
 
   /* ── Onboarding ── */
@@ -212,9 +219,12 @@ const App = {
   submitLog() {
     if (!selectedActivity) { showToast('Select an activity first.'); return; }
     const qty = parseFloat(document.getElementById('log-qty').value);
-    if (!qty || qty <= 0) { showToast('Enter a valid quantity.'); return; }
-    const date = document.getElementById('log-date').value || todayStr();
-    const note = document.getElementById('log-note').value.trim();
+    if (!qty || qty <= 0) { showToast('Enter a valid quantity greater than 0.'); return; }
+    if (qty > 100000) { showToast('Quantity seems too large. Please check and try again.'); return; }
+    const dateVal = document.getElementById('log-date').value || todayStr();
+    const date = dateVal > todayStr() ? todayStr() : dateVal;
+    const rawNote = document.getElementById('log-note').value.trim();
+    const note = rawNote.slice(0, 100);
     const co2 = +(selectedActivity.factor * qty).toFixed(3);
 
     const entry = {
@@ -535,27 +545,29 @@ function renderActivityList(containerId, items) {
 
 function activityItemHTML(e, showDelete) {
   const catColors = { transport: '#E6F1FB', food: '#EAF3DE', energy: '#FAEEDA', shopping: '#FBEAF0' };
+  const safeCat = ['transport','food','energy','shopping'].includes(e.category) ? e.category : 'transport';
   return `<div class="activity-item">
-    <div class="activity-icon" style="background:${catColors[e.category] || '#f0f0f0'}">${e.icon}</div>
+    <div class="activity-icon" style="background:${catColors[safeCat]}" aria-hidden="true">${sanitize(e.icon)}</div>
     <div class="activity-info">
-      <div class="activity-name">${e.activityName}</div>
-      <div class="activity-meta">${fmt1(e.quantity)} ${e.unit}${e.note ? ' · ' + e.note : ''}</div>
+      <div class="activity-name">${sanitize(e.activityName)}</div>
+      <div class="activity-meta">${fmt1(e.quantity)} ${sanitize(e.unit)}${e.note ? ' · ' + sanitize(e.note) : ''}</div>
     </div>
-    <span class="activity-co2">${e.co2e >= 0 ? '+' : ''}${fmt2(e.co2e)} kg</span>
-    ${showDelete ? `<button class="delete-btn" onclick="App.deleteEntry(${e.id})" title="Delete">×</button>` : ''}
+    <span class="activity-co2" aria-label="${fmt2(Math.abs(e.co2e))} kg CO2 equivalent">${e.co2e >= 0 ? '+' : ''}${fmt2(e.co2e)} kg</span>
+    ${showDelete ? `<button class="delete-btn" onclick="App.deleteEntry(${e.id})" aria-label="Delete ${sanitize(e.activityName)} entry" title="Delete">×</button>` : ''}
   </div>`;
 }
 
 function historyItemHTML(e) {
   const catColors = { transport: '#E6F1FB', food: '#EAF3DE', energy: '#FAEEDA', shopping: '#FBEAF0' };
+  const safeCat = ['transport','food','energy','shopping'].includes(e.category) ? e.category : 'transport';
   return `<div class="history-item">
-    <div class="activity-icon" style="background:${catColors[e.category] || '#f0f0f0'}">${e.icon}</div>
+    <div class="activity-icon" style="background:${catColors[safeCat]}" aria-hidden="true">${sanitize(e.icon)}</div>
     <div class="activity-info">
-      <div class="activity-name">${e.activityName}</div>
-      <div class="activity-meta">${fmt1(e.quantity)} ${e.unit}${e.note ? ' · ' + e.note : ''}</div>
+      <div class="activity-name">${sanitize(e.activityName)}</div>
+      <div class="activity-meta">${fmt1(e.quantity)} ${sanitize(e.unit)}${e.note ? ' · ' + sanitize(e.note) : ''}</div>
     </div>
-    <span class="activity-co2">${e.co2e >= 0 ? '+' : ''}${fmt2(e.co2e)} kg</span>
-    <button class="delete-btn" onclick="App.deleteEntry(${e.id});App.renderHistory();" title="Delete">×</button>
+    <span class="activity-co2" aria-label="${fmt2(Math.abs(e.co2e))} kg CO2 equivalent">${e.co2e >= 0 ? '+' : ''}${fmt2(e.co2e)} kg</span>
+    <button class="delete-btn" onclick="App.deleteEntry(${e.id});App.renderHistory();" aria-label="Delete ${sanitize(e.activityName)} entry" title="Delete">×</button>
   </div>`;
 }
 
@@ -744,6 +756,14 @@ function renderTopInsight(todayLog, cats) {
   };
   const tip = tips[topCat[0]] || '🌱 Every logged action gets you closer to your goal.';
   el.innerHTML = `<div class="insight-icon" style="font-size:24px">${topCat[0] === 'transport' ? '🚴' : topCat[0] === 'food' ? '🥗' : topCat[0] === 'energy' ? '💡' : '📦'}</div><p>${tip}</p>`;
+}
+
+/* ── Security: sanitize user input before DOM insertion ── */
+function sanitize(str) {
+  if (str === null || str === undefined) return '';
+  const div = document.createElement('div');
+  div.textContent = String(str);
+  return div.innerHTML;
 }
 
 /* ── Utility ── */
