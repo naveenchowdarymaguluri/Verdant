@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verdant — Carbon Footprint Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+
+<!-- LANDING PAGE -->
+<div id="page-landing" class="page active">
+  <nav class="landing-nav">
+    <div class="logo"><span class="logo-leaf">⬡</span> Verdant</div>
+    <button class="btn-primary" onclick="App.goTo('onboard')">Get started</button>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-badge">Track · Reduce · Thrive</div>
+    <h1>Your personal<br><span class="hero-accent">carbon compass</span></h1>
+    <p class="hero-sub">Log daily actions, see your real impact, and get personalized steps to shrink your footprint — one habit at a time.</p>
+    <div class="hero-actions">
+      <button class="btn-primary btn-lg" onclick="App.goTo('onboard')">Start tracking free</button>
+      <button class="btn-ghost btn-lg" onclick="App.demoMode()">See a demo</button>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><span class="stat-num">4</span><span class="stat-label">categories tracked</span></div>
+      <div class="hero-stat"><span class="stat-num">60+</span><span class="stat-label">activities logged</span></div>
+      <div class="hero-stat"><span class="stat-num">avg 22%</span><span class="stat-label">reduction in 30 days</span></div>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="feature-card">
+      <div class="feature-icon transport-bg"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v5"/><circle cx="15.5" cy="17.5" r="2.5"/><circle cx="4.5" cy="17.5" r="2.5"/><path d="M8 17H12"/></svg></div>
+      <h3>Instant CO₂ math</h3>
+      <p>Log a trip, meal, or purchase and see the exact kg CO₂e — no guessing, just science-backed emission factors.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon food-bg"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M2 20h20M7 20V8a5 5 0 0 1 10 0v12"/><path d="M12 8v12"/></svg></div>
+      <h3>Personalized insights</h3>
+      <p>See exactly which habits drive your footprint and get targeted actions based on your own data — not generic advice.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon energy-bg"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+      <h3>Progress that motivates</h3>
+      <p>Weekly trends, streaks, and milestones show how small consistent changes compound into real impact over time.</p>
+    </div>
+  </section>
+</div>
+
+<!-- ONBOARDING -->
+<div id="page-onboard" class="page">
+  <div class="onboard-wrap">
+    <div class="onboard-logo"><span class="logo-leaf">⬡</span> Verdant</div>
+    <div class="onboard-steps">
+      <div class="step-dot active" id="dot-0"></div>
+      <div class="step-dot" id="dot-1"></div>
+      <div class="step-dot" id="dot-2"></div>
+    </div>
+
+    <div id="onboard-0" class="onboard-panel active">
+      <h2>What's your name?</h2>
+      <p class="onboard-sub">We'll personalise your experience.</p>
+      <input type="text" id="ob-name" placeholder="First name" maxlength="32" />
+      <button class="btn-primary" onclick="App.onboardNext(0)">Continue</button>
+    </div>
+
+    <div id="onboard-1" class="onboard-panel">
+      <h2>Set your daily goal</h2>
+      <p class="onboard-sub">The global average is 14 kg/day. Paris-compatible is under 8 kg.</p>
+      <div class="goal-options">
+        <label class="goal-opt"><input type="radio" name="goal" value="8" checked/><span class="goal-label"><strong>8 kg</strong><small>Climate-aligned</small></span></label>
+        <label class="goal-opt"><input type="radio" name="goal" value="10"/><span class="goal-label"><strong>10 kg</strong><small>Ambitious</small></span></label>
+        <label class="goal-opt"><input type="radio" name="goal" value="12"/><span class="goal-label"><strong>12 kg</strong><small>Steady progress</small></span></label>
+        <label class="goal-opt"><input type="radio" name="goal" value="custom"/><span class="goal-label"><strong>Custom</strong><small>I'll set my own</small></span></label>
+      </div>
+      <input type="number" id="ob-custom-goal" placeholder="kg per day" min="1" max="50" style="display:none;margin-top:0.75rem;" />
+      <button class="btn-primary" onclick="App.onboardNext(1)">Continue</button>
+    </div>
+
+    <div id="onboard-2" class="onboard-panel">
+      <h2>Your biggest source?</h2>
+      <p class="onboard-sub">We'll focus insights here first.</p>
+      <div class="source-grid">
+        <label class="source-opt"><input type="checkbox" name="source" value="transport"/><span><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v5"/><circle cx="15.5" cy="17.5" r="2.5"/><circle cx="4.5" cy="17.5" r="2.5"/></svg>Transport</span></label>
+        <label class="source-opt"><input type="checkbox" name="source" value="food"/><span><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 6v6l4 2"/></svg>Food</span></label>
+        <label class="source-opt"><input type="checkbox" name="source" value="energy"/><span><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Energy</span></label>
+        <label class="source-opt"><input type="checkbox" name="source" value="shopping"/><span><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Shopping</span></label>
+      </div>
+      <button class="btn-primary" onclick="App.onboardFinish()">Start tracking</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="page-app" class="page">
+  <div class="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo"><span class="logo-leaf">⬡</span> Verdant</div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" onclick="App.showView('dashboard')" data-view="dashboard">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </button>
+        <button class="nav-item" onclick="App.showView('log')" data-view="log">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          Log activity
+        </button>
+        <button class="nav-item" onclick="App.showView('history')" data-view="history">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          Activity log
+        </button>
+        <button class="nav-item" onclick="App.showView('insights')" data-view="insights">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Insights
+        </button>
+        <button class="nav-item" onclick="App.showView('progress')" data-view="progress">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Progress
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="nav-item" onclick="App.showView('settings')" data-view="settings">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings
+        </button>
+        <div class="sidebar-user">
+          <div class="avatar" id="sidebar-avatar">U</div>
+          <span id="sidebar-name">User</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile top bar -->
+    <div class="mobile-topbar">
+      <div class="logo"><span class="logo-leaf">⬡</span> Verdant</div>
+      <button class="hamburger" onclick="App.toggleMobileMenu()" id="hamburger">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="mobile-nav" id="mobile-nav">
+      <button class="nav-item" onclick="App.showView('dashboard');App.toggleMobileMenu()" data-view="dashboard">Dashboard</button>
+      <button class="nav-item" onclick="App.showView('log');App.toggleMobileMenu()" data-view="log">Log activity</button>
+      <button class="nav-item" onclick="App.showView('history');App.toggleMobileMenu()" data-view="history">Activity log</button>
+      <button class="nav-item" onclick="App.showView('insights');App.toggleMobileMenu()" data-view="insights">Insights</button>
+      <button class="nav-item" onclick="App.showView('progress');App.toggleMobileMenu()" data-view="progress">Progress</button>
+      <button class="nav-item" onclick="App.showView('settings');App.toggleMobileMenu()" data-view="settings">Settings</button>
+    </div>
+
+    <!-- Main content -->
+    <main class="main-content">
+
+      <!-- DASHBOARD VIEW -->
+      <div id="view-dashboard" class="view active">
+        <div class="view-header">
+          <div>
+            <h1 id="dash-greeting">Good morning</h1>
+            <p class="view-sub" id="dash-date">Loading...</p>
+          </div>
+          <button class="btn-primary" onclick="App.showView('log')">+ Log activity</button>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric-card">
+            <span class="metric-label">Today</span>
+            <span class="metric-value" id="m-today">0.0 kg</span>
+            <span class="metric-delta" id="m-today-delta">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Daily goal</span>
+            <span class="metric-value" id="m-goal">— kg</span>
+            <span class="metric-delta" id="m-goal-pct">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">This week</span>
+            <span class="metric-value" id="m-week">0.0 kg</span>
+            <span class="metric-delta" id="m-week-delta">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Saved this month</span>
+            <span class="metric-value success-val" id="m-saved">0.0 kg</span>
+            <span class="metric-delta">vs. global avg</span>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2>Today's breakdown</h2>
+              <span class="card-date" id="dash-today-label">—</span>
+            </div>
+            <div class="category-bars" id="cat-bars">
+              <div class="cat-row">
+                <div class="cat-label"><span class="cat-dot transport-dot"></span>Transport</div>
+                <div class="cat-track"><div class="cat-fill transport-fill" id="bar-transport" style="width:0%"></div></div>
+                <span class="cat-val" id="val-transport">0.0</span>
+              </div>
+              <div class="cat-row">
+                <div class="cat-label"><span class="cat-dot food-dot"></span>Food</div>
+                <div class="cat-track"><div class="cat-fill food-fill" id="bar-food" style="width:0%"></div></div>
+                <span class="cat-val" id="val-food">0.0</span>
+              </div>
+              <div class="cat-row">
+                <div class="cat-label"><span class="cat-dot energy-dot"></span>Energy</div>
+                <div class="cat-track"><div class="cat-fill energy-fill" id="bar-energy" style="width:0%"></div></div>
+                <span class="cat-val" id="val-energy">0.0</span>
+              </div>
+              <div class="cat-row">
+                <div class="cat-label"><span class="cat-dot shopping-dot"></span>Shopping</div>
+                <div class="cat-track"><div class="cat-fill shopping-fill" id="bar-shopping" style="width:0%"></div></div>
+                <span class="cat-val" id="val-shopping">0.0</span>
+              </div>
+            </div>
+            <div class="goal-progress-wrap">
+              <div class="goal-bar-track">
+                <div class="goal-bar-fill" id="goal-bar-fill"></div>
+                <div class="goal-bar-marker" id="goal-marker"></div>
+              </div>
+              <div class="goal-bar-labels">
+                <span>0</span>
+                <span id="goal-bar-total">—</span>
+                <span id="goal-bar-target">Goal: —</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>Recent activity</h2><button class="link-btn" onclick="App.showView('history')">See all</button></div>
+            <div id="recent-list" class="activity-list">
+              <p class="empty-state">No activities logged yet.<br>Tap <strong>+ Log activity</strong> to start.</p>
+            </div>
+          </div>
+
+          <div class="card span-2">
+            <div class="card-header"><h2>7-day trend</h2></div>
+            <div style="position:relative;height:220px;">
+              <canvas id="trendChart" role="img" aria-label="Line chart showing your CO2 emissions over the past 7 days"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>Top insight</h2></div>
+            <div id="top-insight" class="insight-card-inner">
+              <div class="insight-icon">💡</div>
+              <p>Log a few activities and we'll surface your biggest opportunity to reduce emissions.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>Streak</h2></div>
+            <div class="streak-display">
+              <div class="streak-num" id="streak-num">0</div>
+              <div class="streak-label">days logged in a row</div>
+              <div class="streak-dots" id="streak-dots"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOG VIEW -->
+      <div id="view-log" class="view">
+        <div class="view-header">
+          <div>
+            <h1>Log an activity</h1>
+            <p class="view-sub">Select a category and activity to calculate your footprint.</p>
+          </div>
+        </div>
+
+        <div class="log-layout">
+          <div class="card log-card">
+            <div class="category-tabs" id="cat-tabs">
+              <button class="cat-tab active" onclick="App.selectCategory('transport',this)">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v5"/><circle cx="15.5" cy="17.5" r="2.5"/><circle cx="4.5" cy="17.5" r="2.5"/></svg>
+                Transport
+              </button>
+              <button class="cat-tab" onclick="App.selectCategory('food',this)">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/><path d="M12 8v4l3 3"/></svg>
+                Food
+              </button>
+              <button class="cat-tab" onclick="App.selectCategory('energy',this)">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                Energy
+              </button>
+              <button class="cat-tab" onclick="App.selectCategory('shopping',this)">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+                Shopping
+              </button>
+            </div>
+
+            <div id="activity-grid" class="activity-grid"></div>
+
+            <div id="log-form" class="log-form" style="display:none;">
+              <div class="selected-activity" id="selected-activity-display"></div>
+              <div class="form-row">
+                <label for="log-qty" id="log-qty-label">Quantity</label>
+                <div class="qty-input-wrap">
+                  <input type="number" id="log-qty" min="0.1" step="0.1" placeholder="0" />
+                  <span id="log-unit" class="unit-label">km</span>
+                </div>
+              </div>
+              <div class="form-row">
+                <label for="log-date">Date</label>
+                <input type="date" id="log-date" />
+              </div>
+              <div class="form-row">
+                <label for="log-note">Note (optional)</label>
+                <input type="text" id="log-note" placeholder="e.g. commute to office" maxlength="100" />
+              </div>
+              <div class="co2-preview" id="co2-preview">
+                <div class="co2-preview-val" id="co2-val">0.0 kg CO₂e</div>
+                <div class="co2-preview-eq" id="co2-eq">—</div>
+              </div>
+              <button class="btn-primary btn-full" onclick="App.submitLog()">Save activity</button>
+              <button class="btn-ghost btn-full" onclick="App.clearLogForm()">Clear</button>
+            </div>
+          </div>
+
+          <div class="card log-side">
+            <div class="card-header"><h2>Today so far</h2></div>
+            <div class="log-today-total" id="log-today-total">0.0 <span>kg CO₂e</span></div>
+            <div id="log-today-list" class="activity-list"></div>
+            <div class="card-header" style="margin-top:1.5rem;"><h2>Quick log</h2></div>
+            <div class="quick-log-grid" id="quick-log-grid">
+              <button class="quick-btn" onclick="App.quickLog('transport','car-petrol',10)">🚗 Drove 10 km</button>
+              <button class="quick-btn" onclick="App.quickLog('transport','bus',5)">🚌 Bus 5 km</button>
+              <button class="quick-btn" onclick="App.quickLog('food','beef-meal',1)">🥩 Beef meal</button>
+              <button class="quick-btn" onclick="App.quickLog('food','vegan-meal',1)">🥗 Vegan meal</button>
+              <button class="quick-btn" onclick="App.quickLog('energy','electricity',5)">⚡ 5 kWh electricity</button>
+              <button class="quick-btn" onclick="App.quickLog('transport','bike',1)">🚴 Cycled</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HISTORY VIEW -->
+      <div id="view-history" class="view">
+        <div class="view-header">
+          <div>
+            <h1>Activity log</h1>
+            <p class="view-sub">All your logged activities.</p>
+          </div>
+          <div class="filter-row">
+            <select id="filter-cat" onchange="App.renderHistory()">
+              <option value="all">All categories</option>
+              <option value="transport">Transport</option>
+              <option value="food">Food</option>
+              <option value="energy">Energy</option>
+              <option value="shopping">Shopping</option>
+            </select>
+            <select id="filter-period" onchange="App.renderHistory()">
+              <option value="7">Last 7 days</option>
+              <option value="30">Last 30 days</option>
+              <option value="90">Last 90 days</option>
+              <option value="all">All time</option>
+            </select>
+          </div>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </div>
+
+      <!-- INSIGHTS VIEW -->
+      <div id="view-insights" class="view">
+        <div class="view-header">
+          <div>
+            <h1>Insights</h1>
+            <p class="view-sub">Personalised to your habits.</p>
+          </div>
+        </div>
+        <div id="insights-content" class="insights-grid"></div>
+      </div>
+
+      <!-- PROGRESS VIEW -->
+      <div id="view-progress" class="view">
+        <div class="view-header">
+          <div>
+            <h1>Progress</h1>
+            <p class="view-sub">Your footprint over time.</p>
+          </div>
+          <select id="progress-range" onchange="App.renderProgress()">
+            <option value="7">7 days</option>
+            <option value="30" selected>30 days</option>
+            <option value="90">90 days</option>
+          </select>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric-card">
+            <span class="metric-label">Period avg</span>
+            <span class="metric-value" id="p-avg">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Best day</span>
+            <span class="metric-value success-val" id="p-best">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Days below goal</span>
+            <span class="metric-value" id="p-below">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Total saved</span>
+            <span class="metric-value success-val" id="p-saved">—</span>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:1.5rem;">
+          <div class="card-header"><h2>Daily emissions</h2></div>
+          <div style="position:relative;height:260px;">
+            <canvas id="progressChart" role="img" aria-label="Bar chart of your daily CO2 emissions over the selected period"></canvas>
+          </div>
+        </div>
+
+        <div class="progress-bottom-grid">
+          <div class="card">
+            <div class="card-header"><h2>By category</h2></div>
+            <div style="position:relative;height:220px;">
+              <canvas id="pieChart" role="img" aria-label="Pie chart showing CO2 emissions by category"></canvas>
+            </div>
+            <div id="pie-legend" class="pie-legend"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>Milestones</h2></div>
+            <div id="milestones-list" class="milestones-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS VIEW -->
+      <div id="view-settings" class="view">
+        <div class="view-header">
+          <div><h1>Settings</h1><p class="view-sub">Adjust your profile and preferences.</p></div>
+        </div>
+        <div class="settings-grid">
+          <div class="card">
+            <h2>Profile</h2>
+            <div class="form-row"><label>Name</label><input type="text" id="s-name" placeholder="Your name" /></div>
+            <button class="btn-primary" onclick="App.saveSettings()">Save</button>
+          </div>
+          <div class="card">
+            <h2>Daily goal</h2>
+            <div class="form-row">
+              <label>Target (kg CO₂e/day)</label>
+              <input type="number" id="s-goal" min="1" max="50" step="0.5" />
+            </div>
+            <div class="goal-hints">
+              <span onclick="document.getElementById('s-goal').value=8">8 kg — climate-aligned</span>
+              <span onclick="document.getElementById('s-goal').value=10">10 kg — ambitious</span>
+              <span onclick="document.getElementById('s-goal').value=12">12 kg — steady</span>
+            </div>
+            <button class="btn-primary" onclick="App.saveSettings()">Save</button>
+          </div>
+          <div class="card">
+            <h2>Data</h2>
+            <p class="settings-desc">All data is stored locally in your browser. No account needed.</p>
+            <button class="btn-ghost" onclick="App.exportData()">Export JSON</button>
+            <button class="btn-danger" onclick="App.clearData()">Clear all data</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<script src="emissions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
